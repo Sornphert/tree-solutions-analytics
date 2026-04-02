@@ -1,0 +1,9 @@
+{
+    "program_name": "Program Display Name",
+    "teacher_name": "Teacher Name",
+    "course_fee_full": 2688,
+    "currency": "MYR",
+    "webinar_format": "2-day",
+    "offer_timing_minutes": 120,
+    "notes": "Any notes about this program"
+}

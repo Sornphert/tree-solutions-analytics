@@ -1,0 +1,3 @@
+date,name,email,phone,amount,status,payment_method,payment_complete,utm_campaign,utm_content,notes
+2026-01-15,Buyer Name,buyer@gmail.com,60123456789,2688,Confirmed,Stripe,TRUE,Campaign Name,Ad Creative,
+2026-01-15,Instalment Buyer,buyer2@gmail.com,60198765432,232,Installment,Bank,FALSE,,,Paying monthly
