@@ -59,6 +59,7 @@ def load_program(program_path):
     data["meta"] = _load_meta_ads(program_path)
     data["webinars"] = _load_zoom_sessions(program_path)
     data["objections"] = _load_objections(program_path)
+    data["webinar_summary"] = _load_webinar_summary(program_path)
     return data
 
 
@@ -237,6 +238,81 @@ def _load_objections(program_path):
 
     combined = pd.concat([csv_df, whatsapp_df], ignore_index=True)
     return combined
+
+
+def _load_webinar_summary(program_path):
+    path = os.path.join(program_path, "webinar_summary.csv")
+    if not os.path.exists(path):
+        return pd.DataFrame()
+    try:
+        raw = pd.read_csv(path, header=None)
+
+        # Row 0: session type notes, Row 1: dates, Row 2: Day 1/Day 2
+        session_types_row = raw.iloc[0]
+        dates_row = raw.iloc[1]
+        day_row = raw.iloc[2]
+
+        # Build sessions: dates are in odd columns (1, 3, 5, ...),
+        # each date spans 2 columns (Day 1, Day 2)
+        sessions = []
+        col = 1
+        while col < len(dates_row):
+            date_val = str(dates_row.iloc[col]).strip()
+            if not date_val or date_val == "nan":
+                col += 2
+                continue
+
+            # Find session type from row 0 (scan back to find non-empty)
+            session_type = ""
+            for scan_col in range(col, -1, -1):
+                val = str(session_types_row.iloc[scan_col]).strip()
+                if val and val != "nan" and val != "":
+                    session_type = val
+                    break
+
+            d1_col = col      # Day 1 column
+            d2_col = col + 1  # Day 2 column
+
+            def parse_num(row_idx, c):
+                if c >= raw.shape[1]:
+                    return None
+                val = str(raw.iloc[row_idx, c]).strip()
+                val = val.replace("%", "").replace(",", "")
+                if not val or val == "nan" or val == "#DIV/0!":
+                    return None
+                try:
+                    return float(val)
+                except ValueError:
+                    return None
+
+            sessions.append({
+                "date": date_val,
+                "session_type": session_type,
+                "opt_in": parse_num(3, d1_col),
+                "day1_show_up": parse_num(4, d1_col),
+                "day2_show_up": parse_num(4, d2_col),
+                "day1_show_up_rate": parse_num(5, d1_col),
+                "day2_show_up_rate": parse_num(5, d2_col),
+                "day1_purchases": parse_num(6, d1_col),
+                "day2_purchases": parse_num(6, d2_col),
+                "day1_closing_rate": parse_num(7, d1_col),
+                "day2_closing_rate": parse_num(7, d2_col),
+                "ad_spent": parse_num(8, d1_col),
+                "roas": parse_num(9, d1_col),
+            })
+            col += 2
+
+        if not sessions:
+            return pd.DataFrame()
+
+        df = pd.DataFrame(sessions)
+        # Compute totals
+        df["total_purchases"] = df["day1_purchases"].fillna(0) + df["day2_purchases"].fillna(0)
+        df["total_show_up"] = df["day1_show_up"].fillna(0) + df["day2_show_up"].fillna(0)
+        return df
+    except Exception as exc:
+        logger.warning("Failed to parse webinar_summary.csv: %s", exc)
+        return pd.DataFrame()
 
 
 def build_event_summaries(webinars):
