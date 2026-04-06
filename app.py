@@ -2,7 +2,7 @@ import streamlit as st
 
 from utils.styles import inject_styles
 from utils.data_loader import get_programs, load_program, build_event_summaries
-from tabs import overview, funnel, diagnosis, ad_roi, revenue, objections, trends, sessions
+from tabs import overview, funnel, diagnosis, ad_roi, revenue, objections, trends, sessions, suggestions, chatbot
 
 st.set_page_config(
     page_title="Tree Solutions Analytics",
@@ -81,9 +81,10 @@ with st.sidebar:
     )
 
 # ── Tabs ──
-tab0, tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(
+tab0, tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs(
     ["\U0001F3AF Overview", "\U0001F4CA Funnel", "\U0001F50D Diagnosis", "\U0001F4E2 Ad ROI",
-     "\U0001F4B0 Revenue", "\U0001F534 Objections", "\U0001F4C8 Trends", "\U0001F4C5 Sessions"]
+     "\U0001F4B0 Revenue", "\U0001F534 Objections", "\U0001F4C8 Trends", "\U0001F4C5 Sessions",
+     "\U0001F4A1 Suggestions", "\U0001F4AC Chatbot"]
 )
 
 with tab0:
@@ -102,6 +103,10 @@ with tab6:
     trends.render(event_summaries)
 with tab7:
     sessions.render(webinar_summary, config)
+with tab8:
+    suggestions.render(leads_df, purchases_df, meta_df, event_summaries, objections_df, webinar_summary, config)
+with tab9:
+    chatbot.render(leads_df, purchases_df, meta_df, event_summaries, objections_df, webinar_summary, config)
 
 st.markdown(
     '<div class="app-footer">Tree Solutions Analytics Platform v1.0</div>',
